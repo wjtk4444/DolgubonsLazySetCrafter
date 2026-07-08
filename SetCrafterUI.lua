@@ -251,12 +251,8 @@ function DolgubonSetCrafter.initializeFunctions.setupUI()
 	DolgubonSetCrafter.favouritesManager:RefreshData()
 	local includeFlags = { AUTO_COMPLETE_FLAG_ALL}
 	ZO_AutoComplete:New(DolgubonSetCrafterWindowRightInputBox, includeFlags, {}, AUTO_COMPLETION_ONLINE_OR_OFFLINE, 5)
-	if not DolgubonSetCrafter:GetSettings().initialFurniture then
-		DolgubonSetCrafterWindowFavourites:SetHidden(not DolgubonSetCrafter:GetSettings().showFavourites )
-	end
-	if DolgubonSetCrafter:GetSettings().initialFurniture then
-		DolgubonSetCrafter.toggleFurnitureUI(DolgubonSetCrafterWindowToggleFurniture)
-	end
+	DolgubonSetCrafter:GetSettings().initialFurniture = false
+	DolgubonSetCrafterWindowFavourites:SetHidden(not DolgubonSetCrafter:GetSettings().showFavourites )
 
 end
 

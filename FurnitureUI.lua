@@ -86,6 +86,11 @@ function DolgubonSetCrafter.toggleFurnitureUI(toggleButton)
 	DolgubonSetCrafterWindowFurniture:SetHidden(not newHidden)
 	DolgubonSetCrafter:GetSettings().initialFurniture = toggleButton.isCurrentUIFurniture
 	if toggleButton.isCurrentUIFurniture then
+		if not furnitureDataShown then
+			furnitureDataShown = true
+			DolgubonSetCrafter.recipeScroll:RefreshData()
+			DolgubonSetCrafter.categoryScroll:RefreshData()
+		end
 		out(DolgubonSetCrafter.localizedStrings.UIStrings.recipePrompt)
 		toggleButton:SetText(DolgubonSetCrafter.localizedStrings.UIStrings.furnitureCrafting)
 	else
@@ -241,7 +246,7 @@ function RecipeScrollList:New(control)
 	self.currentSortKey = "name"
 	self.currentSortOrder = ZO_SORT_ORDER_UP
  	self.sortFunction = function(listEntry1, listEntry2) return ZO_TableOrderingFunction(listEntry1.data[1], listEntry2.data[1], "name", SorterKeys, self.currentSortOrder) end
-	self.data = generateCompleteRecipeList()
+	self.data = {}
 
 	return self
 end
@@ -262,7 +267,7 @@ function CategoryScrollList:New(control)
 	self.currentSortKey = "name"
 	self.currentSortOrder = ZO_SORT_ORDER_UP
  	self.sortFunction = function(listEntry1, listEntry2) return ZO_TableOrderingFunction(listEntry1.data[1], listEntry2.data[1], "name", SorterKeys, self.currentSortOrder) end
-	self.data = DolgubonSetCrafter.recipeLists
+	self.data = {}
 	return self
 end
 
@@ -407,6 +412,8 @@ function CategoryScrollList:FilterScrollList()
 	end
 end
 
+local furnitureDataShown = false
+
 function DolgubonSetCrafter:InitializeRecipeScroll()
 	setupPartitionToggles()
 	DolgubonSetCrafter.furnitureContainer = DolgubonSetCrafterWindowFurniture
@@ -423,8 +430,6 @@ function DolgubonSetCrafter:InitializeRecipeScroll()
 		DolgubonSetCrafter:RefreshRecipeList()
 		DolgubonSetCrafter.savedvars['showKnownFurniture'] = state
 	end
-	DolgubonSetCrafter.recipeScroll:RefreshData()
-	DolgubonSetCrafter.categoryScroll:RefreshData()
 end
 
 function DolgubonSetCrafter.includeKnownRecipes()
@@ -454,8 +459,13 @@ local function simpleRecipeFilter(resultName, searchText)
 end
 
 completeRecipeList = nil
+local furnitureRecipeDataLoaded = false
 
 function generateCompleteRecipeList()
+    if furnitureRecipeDataLoaded then
+        return DolgubonSetCrafter.recipeList
+    end
+    furnitureRecipeDataLoaded = true
     DolgubonSetCrafter.recipeLists = {}
     DolgubonSetCrafter.recipeList = {}
 	local searchText = DolgubonSetCrafterWindowFurnitureInputBox:GetText():lower()
@@ -733,12 +743,13 @@ end
 
 function CategoryScrollList:BuildMasterList()
 	self.masterList = {}
-	-- self.masterList = generateCompleteRecipeList()
+	generateCompleteRecipeList()
 	for k, recipeInfo in pairs(DolgubonSetCrafter.recipeLists) do
 		table.insert(self.masterList,{recipeInfo} )
 	end
 end
 
 
-
-DolgubonSetCrafter.initializeFunctions.InitializeFurnitureUI = DolgubonSetCrafter.InitializeRecipeScroll
+if not IsGameCoreUI() then
+	DolgubonSetCrafter.initializeFunctions.InitializeFurnitureUI = DolgubonSetCrafter.InitializeRecipeScroll
+end
